@@ -6,19 +6,14 @@ import { REWARD_CAROUSEL_IMAGES } from "@/features/discovery/model";
 import { useAvailableTests, useCompletedTestsPreview } from "@/features/discovery/api";
 import { trackEvent } from "@/shared/lib/analytics";
 import { ROUTES } from "@/shared/constants/routes";
+import { consumeSharedTestId } from "@/shared/lib/sharedLink";
 
 export const Route = createFileRoute("/discovery/")({
-  // 공유 링크(intoss://mate/discovery?sharedTestId=N)로 진입하면 발견 탭 위에 상세를 쌓는다.
-  validateSearch: (search: Record<string, unknown>): { sharedTestId?: number } => {
-    const sharedTestId = Number(search.sharedTestId);
-    return Number.isInteger(sharedTestId) && sharedTestId > 0 ? { sharedTestId } : {};
-  },
   component: HomePage,
 });
 
 function HomePage() {
   const navigate = useNavigate();
-  const { sharedTestId } = Route.useSearch();
   const available = useAvailableTests();
   const completed = useCompletedTestsPreview();
   const { data } = available;
@@ -32,16 +27,16 @@ function HomePage() {
     }
   }, [data]);
 
-  // 딥링크로 상세에 바로 들어오면 뒤로 갈 기록이 없어 토스 뒤로가기가 동작하지 않는다.
-  // 발견 탭을 기록에 남긴 뒤(파라미터 제거) 상세를 push해 뒤로가기 시 발견 탭으로 돌아오게 한다.
-  const handledSharedRef = useRef(false);
+  // 공유 링크로 들어오면 상세로 바로 열지 않고 발견 탭 위에 상세를 쌓는다.
+  // (상세가 첫 화면이면 뒤로 갈 기록이 없어 토스 뒤로가기가 동작하지 않는다)
+  // 발견 탭은 쿼리를 지운 주소로 replace해 뒤로 돌아왔을 때 다시 상세로 튀지 않게 한다.
   useEffect(() => {
-    if (!sharedTestId || handledSharedRef.current) return;
-    handledSharedRef.current = true;
-    navigate({ to: ROUTES.DISCOVERY, search: {}, replace: true })
+    const sharedTestId = consumeSharedTestId();
+    if (!sharedTestId) return;
+    navigate({ to: ROUTES.DISCOVERY, replace: true })
       .then(() => navigate({ to: ROUTES.DISCOVERY_DETAIL, params: { testId: String(sharedTestId) } }))
       .catch((error: unknown) => console.error("shared link navigation error", error));
-  }, [sharedTestId, navigate]);
+  }, [navigate]);
 
   const goToDetail = (testId: number) =>
     navigate({ to: ROUTES.DISCOVERY_DETAIL, params: { testId: String(testId) } });
