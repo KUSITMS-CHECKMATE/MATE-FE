@@ -177,6 +177,19 @@ test.describe("발견 탭 (/discovery)", () => {
   });
 });
 
+test.describe("공유 링크 진입 (/discovery?sharedTestId=N)", () => {
+  test("발견 탭 위에 상세가 쌓여, 뒤로가기 시 발견 탭으로 돌아온다", async ({ page }) => {
+    await mockListTests(page, makeTests(3));
+    await mockCompletedTests(page, []);
+    await page.goto("/discovery?sharedTestId=1");
+
+    await expect(page).toHaveURL("/discovery/1");
+    await page.goBack();
+    await expect(page).toHaveURL("/discovery");
+    await expect(availableCards(page)).toHaveCount(3);
+  });
+});
+
 test.describe("종료 테스트 전체보기 (/discovery/completed)", () => {
   const closedCards = (page: Page) => page.getByTestId("closed-test-card");
 
