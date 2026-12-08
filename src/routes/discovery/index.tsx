@@ -44,7 +44,12 @@ function HomePage() {
           }}
           onSelect={goToDetail}
         />
-        <ClosedTestSection tests={completed.tests} hasMore={completed.hasMore} onSelect={goToDetail} />
+        <ClosedTestSection
+          tests={completed.tests}
+          hasMore={completed.hasMore}
+          onSelect={goToDetail}
+          onMore={() => navigate({ to: ROUTES.DISCOVERY_COMPLETED })}
+        />
       </div>
       <BottomTabBar activeTab="discover" />
     </div>

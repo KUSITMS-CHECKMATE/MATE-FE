@@ -46,21 +46,25 @@ async function mockListTests(page: Page, tests: MockTest[]) {
   );
 }
 
-// GET /api/v1/tests/completed — 발견 탭은 size=4 첫 페이지만 사용
+// GET /api/v1/tests/completed — cursor 페이지네이션 (목에서는 cursor를 시작 offset으로 쓴다)
+// 발견 탭은 size=4 첫 페이지만, 전체보기는 cursor로 이어 받는다.
 async function mockCompletedTests(page: Page, tests: MockTest[]) {
   await page.route(
     (url) => url.pathname === "/api/v1/tests/completed",
     (route) => {
-      const size = Number(new URL(route.request().url()).searchParams.get("size") ?? 4);
+      const params = new URL(route.request().url()).searchParams;
+      const size = Number(params.get("size") ?? 4);
+      const start = Number(params.get("cursor") ?? 0);
+      const hasNext = start + size < tests.length;
       route.fulfill({
         json: {
           success: true,
           code: "OK",
           message: "",
           data: {
-            hasNext: tests.length > size,
-            nextCursor: tests.length > size ? "next" : null,
-            tests: tests.slice(0, size).map(toSummary),
+            hasNext,
+            nextCursor: hasNext ? String(start + size) : null,
+            tests: tests.slice(start, start + size).map(toSummary),
           },
         },
       });
@@ -161,5 +165,59 @@ test.describe("발견 탭 (/discovery)", () => {
     await expect(availableCards(page)).toHaveCount(3);
     await expect(page.getByText("종료됐지만 이런 테스트도 있었어요")).toBeHidden();
     await expect(page.getByTestId("closed-test-card")).toHaveCount(0);
+  });
+
+  test("종료 섹션의 더 보기를 누르면 종료 테스트 전체보기로 이동한다", async ({ page }) => {
+    await mockListTests(page, makeTests(3));
+    await mockCompletedTests(page, makeTests(6));
+    await page.goto("/discovery");
+
+    await page.getByRole("button", { name: "더 보기" }).click();
+    await expect(page).toHaveURL("/discovery/completed");
+  });
+});
+
+test.describe("종료 테스트 전체보기 (/discovery/completed)", () => {
+  const closedCards = (page: Page) => page.getByTestId("closed-test-card");
+
+  test("제목과 설명이 보이고, 스크롤하면 다음 페이지를 이어 받는다", async ({ page }) => {
+    await mockCompletedTests(page, makeTests(25));
+    await page.goto("/discovery/completed");
+
+    await expect(page.getByText("종료됐지만 이런 테스트도 있었어요")).toBeVisible();
+    await expect(page.getByText("다양한 서비스 구경해요")).toBeVisible();
+    await expect(closedCards(page)).toHaveCount(10);
+
+    await closedCards(page).last().scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 5000);
+    await expect(closedCards(page)).toHaveCount(20);
+
+    await closedCards(page).last().scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 5000);
+    await expect(closedCards(page)).toHaveCount(25);
+  });
+
+  test("카드를 누르면 상세로 이동한다", async ({ page }) => {
+    await mockCompletedTests(page, makeTests(3));
+    await page.goto("/discovery/completed");
+
+    await closedCards(page).first().click();
+    await expect(page).toHaveURL("/discovery/1");
+  });
+
+  test("하단 배너의 테스트 만들기를 누르면 테스트 생성으로 이동한다", async ({ page }) => {
+    await mockCompletedTests(page, makeTests(3));
+    await page.goto("/discovery/completed");
+
+    await expect(page.getByText("사용자 의견이 필요하다면")).toBeVisible();
+    await page.getByRole("button", { name: "테스트 만들기" }).click();
+    await expect(page).toHaveURL(/\/test\/create/);
+  });
+
+  test("종료 테스트가 없으면 빈 상태가 보인다", async ({ page }) => {
+    await mockCompletedTests(page, []);
+    await page.goto("/discovery/completed");
+
+    await expect(page.getByText("종료된 테스트가 없어요")).toBeVisible();
   });
 });

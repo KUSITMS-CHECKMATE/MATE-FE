@@ -1,1 +1,1 @@
-export { useAvailableTests, useCompletedTestsPreview } from "./queries";
+export { useAvailableTests, useCompletedTests, useCompletedTestsPreview } from "./queries";

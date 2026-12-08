@@ -25,6 +25,7 @@ import { Route as MyHistoryRouteImport } from './routes/my/history'
 import { Route as MyBusinessRouteImport } from './routes/my/business'
 import { Route as InterestTestIdRouteImport } from './routes/interest/$testId'
 import { Route as DiscoveryGuideRouteImport } from './routes/discovery/guide'
+import { Route as DiscoveryCompletedRouteImport } from './routes/discovery/completed'
 import { Route as DiscoveryTestIdRouteImport } from './routes/discovery/$testId'
 import { Route as MyNoticeIndexRouteImport } from './routes/my/notice/index'
 import { Route as MyHistoryIndexRouteImport } from './routes/my/history/index'
@@ -112,6 +113,11 @@ const DiscoveryGuideRoute = DiscoveryGuideRouteImport.update({
   path: '/discovery/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiscoveryCompletedRoute = DiscoveryCompletedRouteImport.update({
+  id: '/discovery/completed',
+  path: '/discovery/completed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoveryTestIdRoute = DiscoveryTestIdRouteImport.update({
   id: '/discovery/$testId',
   path: '/discovery/$testId',
@@ -146,6 +152,7 @@ const MyNoticeNoticeIdRoute = MyNoticeNoticeIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/discovery/$testId': typeof DiscoveryTestIdRoute
+  '/discovery/completed': typeof DiscoveryCompletedRoute
   '/discovery/guide': typeof DiscoveryGuideRoute
   '/interest/$testId': typeof InterestTestIdRoute
   '/my/business': typeof MyBusinessRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/discovery/$testId': typeof DiscoveryTestIdRoute
+  '/discovery/completed': typeof DiscoveryCompletedRoute
   '/discovery/guide': typeof DiscoveryGuideRoute
   '/interest/$testId': typeof InterestTestIdRoute
   '/my/business': typeof MyBusinessRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/discovery/$testId': typeof DiscoveryTestIdRoute
+  '/discovery/completed': typeof DiscoveryCompletedRoute
   '/discovery/guide': typeof DiscoveryGuideRoute
   '/interest/$testId': typeof InterestTestIdRoute
   '/my/business': typeof MyBusinessRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/discovery/$testId'
+    | '/discovery/completed'
     | '/discovery/guide'
     | '/interest/$testId'
     | '/my/business'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/discovery/$testId'
+    | '/discovery/completed'
     | '/discovery/guide'
     | '/interest/$testId'
     | '/my/business'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/discovery/$testId'
+    | '/discovery/completed'
     | '/discovery/guide'
     | '/interest/$testId'
     | '/my/business'
@@ -290,6 +302,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DiscoveryTestIdRoute: typeof DiscoveryTestIdRoute
+  DiscoveryCompletedRoute: typeof DiscoveryCompletedRoute
   DiscoveryGuideRoute: typeof DiscoveryGuideRoute
   InterestTestIdRoute: typeof InterestTestIdRoute
   MyBusinessRoute: typeof MyBusinessRoute
@@ -423,6 +436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoveryGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/discovery/completed': {
+      id: '/discovery/completed'
+      path: '/discovery/completed'
+      fullPath: '/discovery/completed'
+      preLoaderRoute: typeof DiscoveryCompletedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discovery/$testId': {
       id: '/discovery/$testId'
       path: '/discovery/$testId'
@@ -497,6 +517,7 @@ const MyNoticeRouteWithChildren = MyNoticeRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DiscoveryTestIdRoute: DiscoveryTestIdRoute,
+  DiscoveryCompletedRoute: DiscoveryCompletedRoute,
   DiscoveryGuideRoute: DiscoveryGuideRoute,
   InterestTestIdRoute: InterestTestIdRoute,
   MyBusinessRoute: MyBusinessRoute,
