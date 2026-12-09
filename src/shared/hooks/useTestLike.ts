@@ -23,6 +23,7 @@ const COMPLETED_KEY: QueryKey = [getListCompletedTestsUrl()];
 const LIKED_KEY: QueryKey = [getListLikedTestsUrl()];
 
 type AvailablePages = InfiniteData<listTestsResponse>;
+type CompletedPages = InfiniteData<listCompletedTestsResponse>;
 type Snapshot = [QueryKey, unknown][];
 
 // 테스트 찜/찜 취소. 발견(참여 가능·종료)·관심 목록 캐시를 낙관적으로 갱신하고 실패 시 되돌린다.
@@ -55,9 +56,16 @@ export function useTestLike({ id, title, description, reward, thumbnailUrl, like
         };
       });
 
-      queryClient.setQueriesData<listCompletedTestsResponse>({ queryKey: COMPLETED_KEY }, (old) => {
-        if (!old?.data) return old;
-        return { ...old, data: { ...old.data, data: { ...old.data.data, tests: old.data.data?.tests?.map(toggle) } } };
+      // 종료 테스트 캐시는 프리뷰(단일 응답)와 전체보기(InfiniteData) 두 형태가 같은 접두사를 쓴다.
+      const toggleCompletedPage = (page: listCompletedTestsResponse): listCompletedTestsResponse => ({
+        ...page,
+        data: { ...page.data, data: { ...page.data.data, tests: page.data.data?.tests?.map(toggle) } },
+      });
+      queryClient.setQueriesData<listCompletedTestsResponse | CompletedPages>({ queryKey: COMPLETED_KEY }, (old) => {
+        if (!old) return old;
+        if ("pages" in old) return { ...old, pages: old.pages.map(toggleCompletedPage) };
+        if (!old.data) return old;
+        return toggleCompletedPage(old);
       });
 
       queryClient.setQueryData<listLikedTestsResponse>(LIKED_KEY, (old) => {

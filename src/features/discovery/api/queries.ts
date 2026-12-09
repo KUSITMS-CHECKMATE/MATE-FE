@@ -38,3 +38,23 @@ export function useCompletedTestsPreview() {
 
   return { ...query, tests, hasMore };
 }
+
+const COMPLETED_PAGE_SIZE = 10;
+
+// 종료 테스트 전체보기: 무한 스크롤로 nextCursor를 이어 받는다.
+// 프리뷰와 응답 형태(InfiniteData)가 달라 키를 분리하되, 첫 요소는 같은 URL로 두어 찜 훅의 접두사 매칭에 걸리게 한다.
+export function useCompletedTests() {
+  const query = useInfiniteQuery({
+    queryKey: [getListCompletedTestsUrl(), "infinite", { size: COMPLETED_PAGE_SIZE }],
+    queryFn: ({ pageParam }) => listCompletedTests({ cursor: pageParam, size: COMPLETED_PAGE_SIZE }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => {
+      const page = lastPage.data.data;
+      return page?.hasNext && page.nextCursor ? page.nextCursor : undefined;
+    },
+  });
+
+  const tests = (query.data?.pages ?? []).flatMap((page) => (page.data.data?.tests ?? []).map(toDiscoveryTest));
+
+  return { ...query, tests };
+}

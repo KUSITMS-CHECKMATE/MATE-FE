@@ -9,6 +9,7 @@ import {
   TestDetailImageCarousel,
   TestDetailInfo,
 } from "@/features/discovery-detail/ui";
+import { useShareLinkAccessoryButton } from "@/features/discovery-detail/model";
 import { ROUTES } from "@/shared/constants/routes";
 import { trackEvent } from "@/shared/lib/analytics";
 
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/discovery/$testId")({
 function TestDetailPage() {
   const { testId } = Route.useParams();
   const navigate = useNavigate();
+  useShareLinkAccessoryButton(testId);
 
   useEffect(() => {
     let unsubscribe: (() => void) | null = null;

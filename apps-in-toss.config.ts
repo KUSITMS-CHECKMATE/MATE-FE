@@ -10,6 +10,7 @@ export default defineConfig({
   permissions: [
     { name: "camera", access: "access" },
     { name: "photos", access: "read" },
+    { name: "clipboard", access: "write" },
   ],
 
   webBundleDir: "dist",
